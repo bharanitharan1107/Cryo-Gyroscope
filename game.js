@@ -170,7 +170,8 @@ function createHazards() {
             speed: random(0.8, 1.7) *
                 (Math.random() < 0.5 ? -1 : 1),
             phase: random(0, Math.PI * 2),
-            hit: false
+            hit: false,
+            hitCooldown: 0
         });
 
     }
@@ -336,6 +337,13 @@ function updateHazards(deltaFactor = 1) {
 
     hazards.forEach(hazard => {
 
+        if (hazard.hitCooldown > 0) {
+            hazard.hitCooldown = Math.max(0, hazard.hitCooldown - deltaFactor);
+            if (hazard.hitCooldown === 0) {
+                hazard.hit = false;
+            }
+        }
+
         hazard.x += hazard.speed * deltaFactor;
 
         hazard.y = clamp(
@@ -381,6 +389,7 @@ function checkCollisions() {
             !hazard.hit) {
 
             hazard.hit = true;
+            hazard.hitCooldown = 90;
 
             stability -= 12;
             supply -= 5;
@@ -942,9 +951,10 @@ function update(deltaFactor = 1) {
 
             const level = levels[currentLevel];
 
-            platformTilt += random(
-                -level.joltStrength,
-                level.joltStrength
+            platformTilt = clamp(
+                platformTilt + random(-level.joltStrength, level.joltStrength),
+                -35,
+                35
             );
 
             lastJoltTime = animationTime;
