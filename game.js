@@ -89,6 +89,7 @@ let rightFlow = 50;
 
 let animationTime = 0;
 let lastJoltTime = 0;
+let lastTimestamp = 0;
 
 let hazards = [];
 let particles = [];
@@ -306,17 +307,17 @@ function activateMechanism() {
 // PLATFORM STABILIZATION
 // ==========================================
 
-function stabilizePlatform() {
+function stabilizePlatform(deltaFactor = 1) {
 
     if (status !== "playing") return;
 
     const level = levels[currentLevel];
 
-    platformTilt *= 0.97;
+    platformTilt *= Math.pow(0.97, deltaFactor);
 
     if (Math.abs(platformTilt) > level.maxTilt) {
 
-        stability -= 0.04 * level.difficulty;
+        stability -= 0.04 * level.difficulty * deltaFactor;
 
     }
 
@@ -329,20 +330,26 @@ function stabilizePlatform() {
 // FROST HAZARD MOVEMENT
 // ==========================================
 
-function updateHazards() {
+function updateHazards(deltaFactor = 1) {
 
     if (status !== "playing") return;
 
     hazards.forEach(hazard => {
 
-        hazard.x += hazard.speed;
+        hazard.x += hazard.speed * deltaFactor;
 
-        hazard.y += Math.sin(
-            animationTime * 0.002 + hazard.phase
-        ) * 0.25;
+        hazard.y = clamp(
+            hazard.y + Math.sin(animationTime * 0.02 + hazard.phase) * 0.25 * deltaFactor,
+            240,
+            450
+        );
 
-        if (hazard.x < 100 || hazard.x > 900) {
-            hazard.speed *= -1;
+        if (hazard.x < 100) {
+            hazard.x = 100;
+            hazard.speed = Math.abs(hazard.speed);
+        } else if (hazard.x > 900) {
+            hazard.x = 900;
+            hazard.speed = -Math.abs(hazard.speed);
         }
 
     });
@@ -425,14 +432,14 @@ function createParticles(x, y, color, amount) {
 }
 
 
-function updateParticles() {
+function updateParticles(deltaFactor = 1) {
 
     particles.forEach(particle => {
 
-        particle.x += particle.vx;
-        particle.y += particle.vy;
+        particle.x += particle.vx * deltaFactor;
+        particle.y += particle.vy * deltaFactor;
 
-        particle.life--;
+        particle.life -= deltaFactor;
 
     });
 
@@ -918,17 +925,17 @@ function render() {
 // GAME UPDATE
 // ==========================================
 
-function update() {
+function update(deltaFactor = 1) {
 
     if (status === "playing") {
 
-        animationTime++;
+        animationTime += deltaFactor;
 
-        stabilizePlatform();
+        stabilizePlatform(deltaFactor);
 
-        updateHazards();
+        updateHazards(deltaFactor);
 
-        updateParticles();
+        updateParticles(deltaFactor);
 
         // Periodic external jolts.
         if (animationTime - lastJoltTime > 180) {
@@ -952,7 +959,7 @@ function update() {
 
     } else {
 
-        updateParticles();
+        updateParticles(deltaFactor);
 
     }
 
@@ -963,9 +970,18 @@ function update() {
 // GAME LOOP
 // ==========================================
 
-function gameLoop() {
+function gameLoop(timestamp = 0) {
 
-    update();
+    const deltaMs = lastTimestamp
+        ? Math.min(timestamp - lastTimestamp, 40)
+        : 16.6667;
+    const deltaFactor = deltaMs / 16.6667;
+
+    if (timestamp) {
+        lastTimestamp = timestamp;
+    }
+
+    update(deltaFactor);
 
     render();
 
