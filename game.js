@@ -1,3 +1,4 @@
+"use strict";
 
 /* =====================================================
    G1206 - CRYO GYROSCOPE
@@ -107,7 +108,6 @@ let popups = [];
 let shakeTime = 0;
 let shakeIntensity = 0;
 
-let messageTimer = 0;
 let isMuted = false;
 let audioCtx = null;
 
@@ -1093,7 +1093,7 @@ function drawParticles() {
 
     particles.forEach(particle => {
 
-        ctx.globalAlpha = particle.life / 40;
+        ctx.globalAlpha = clamp(particle.life / 40, 0, 1);
 
         ctx.fillStyle = particle.color;
 
