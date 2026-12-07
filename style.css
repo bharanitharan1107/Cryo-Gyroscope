@@ -1,0 +1,356 @@
+
+/* =====================================
+   G1206 - CRYO GYROSCOPE
+   MAIN GAME STYLING
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #eaf8ff;
+    background:
+        radial-gradient(circle at top, #173b55, #071827 65%);
+    padding: 25px 15px;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.game-container {
+    width: 100%;
+    max-width: 1150px;
+    margin: auto;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+.game-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.game-code {
+    color: #72dfff;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+}
+
+.game-header h1 {
+    font-size: clamp(32px, 6vw, 58px);
+    color: #e9faff;
+    letter-spacing: 5px;
+    text-shadow: 0 0 20px #32cfff;
+}
+
+.subtitle {
+    color: #a9cbdc;
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* =====================================
+   HUD
+===================================== */
+
+.hud {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.hud-item {
+    background: linear-gradient(145deg, #15364b, #0b2233);
+    border: 1px solid #28617d;
+    border-radius: 10px;
+    padding: 15px 8px;
+    text-align: center;
+    box-shadow: 0 5px 15px #0005;
+}
+
+.hud-item span {
+    display: block;
+    color: #8fcce5;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.hud-item strong {
+    color: #ffffff;
+    font-size: 21px;
+}
+
+/* =====================================
+   GAME PANEL
+===================================== */
+
+.game-panel {
+    background: #0b1e2b;
+    border: 2px solid #28617d;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 0 25px #159ac044;
+}
+
+.canvas-wrapper {
+    width: 100%;
+    overflow: hidden;
+    background: #071827;
+}
+
+#gameCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #0b1e2b;
+    touch-action: manipulation;
+}
+
+.game-message {
+    text-align: center;
+    padding: 20px 15px;
+    background: linear-gradient(90deg, #102c40, #17445a, #102c40);
+    border-top: 1px solid #28617d;
+}
+
+.game-message h2 {
+    color: #75e4ff;
+    font-size: 21px;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+}
+
+.game-message p {
+    color: #c2dce9;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* =====================================
+   MECHANISM CONTROLS
+===================================== */
+
+.mechanism-panel {
+    margin-top: 20px;
+    padding: 22px;
+    background: #102a3b;
+    border: 1px solid #28617d;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.mechanism-panel h2 {
+    color: #78dfff;
+    font-size: 19px;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+}
+
+.control-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.control-buttons button {
+    min-width: 190px;
+    padding: 14px 18px;
+    border: 1px solid #43bfe7;
+    border-radius: 8px;
+    background: linear-gradient(145deg, #176184, #10405d);
+    color: white;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.control-buttons button:hover {
+    background: #218bb5;
+    box-shadow: 0 0 15px #32cfff88;
+    transform: translateY(-2px);
+}
+
+.control-buttons button:active {
+    transform: scale(0.97);
+}
+
+#activateBtn {
+    background: linear-gradient(145deg, #168e9e, #07566d);
+    border-color: #54e5ed;
+}
+
+#activateBtn:hover {
+    background: #159eb0;
+}
+
+#platformDisplay,
+#supplyDisplayText {
+    margin-top: 14px;
+    color: #a9d9e9;
+    font-size: 14px;
+}
+
+/* =====================================
+   ACTION BUTTONS
+===================================== */
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 22px 0;
+}
+
+.action-buttons button {
+    min-width: 180px;
+    padding: 14px 25px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(145deg, #42d6e9, #1685b5);
+    color: #061b29;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.action-buttons button:hover {
+    background: #83f0ff;
+    box-shadow: 0 0 18px #39c9ed88;
+    transform: translateY(-2px);
+}
+
+#restartBtn {
+    background: linear-gradient(145deg, #536e85, #304b63);
+    color: white;
+}
+
+#restartBtn:hover {
+    background: #6c8da8;
+}
+
+/* =====================================
+   INSTRUCTIONS
+===================================== */
+
+.instructions {
+    margin-top: 25px;
+    padding: 25px;
+    background: #102a3b;
+    border: 1px solid #28617d;
+    border-radius: 12px;
+}
+
+.instructions h2 {
+    color: #78dfff;
+    font-size: 20px;
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+}
+
+.instructions ul {
+    padding-left: 22px;
+}
+
+.instructions li {
+    color: #c1dce9;
+    line-height: 1.9;
+    font-size: 14px;
+    padding-left: 5px;
+}
+
+.instructions li::marker {
+    color: #53d9f3;
+}
+
+/* =====================================
+   FOOTER
+===================================== */
+
+footer {
+    text-align: center;
+    padding: 25px 10px 10px;
+    color: #7196aa;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+/* =====================================
+   KEYBOARD FOCUS
+===================================== */
+
+button:focus-visible {
+    outline: 3px solid #9af3ff;
+    outline-offset: 4px;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 750px) {
+
+    body {
+        padding: 15px 10px;
+    }
+
+    .hud {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .game-header h1 {
+        letter-spacing: 2px;
+    }
+
+    .control-buttons {
+        flex-direction: column;
+    }
+
+    .control-buttons button {
+        width: 100%;
+        max-width: 350px;
+    }
+
+}
+
+@media (max-width: 450px) {
+
+    .hud {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hud-item strong {
+        font-size: 18px;
+    }
+
+    .game-message h2 {
+        font-size: 17px;
+    }
+
+    .mechanism-panel,
+    .instructions {
+        padding: 17px;
+    }
+
+    .action-buttons button {
+        width: 100%;
+    }
+
+}

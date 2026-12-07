@@ -1,0 +1,1137 @@
+
+/* =====================================================
+   G1206 - CRYO GYROSCOPE
+   2D HTML5 CANVAS STRATEGY GAME
+===================================================== */
+
+// ==========================================
+// CANVAS AND HTML ELEMENTS
+// ==========================================
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const levelDisplay = document.getElementById("levelDisplay");
+const stabilityDisplay = document.getElementById("stabilityDisplay");
+const supplyDisplay = document.getElementById("supplyDisplay");
+const hazardDisplay = document.getElementById("hazardDisplay");
+const scoreDisplay = document.getElementById("scoreDisplay");
+
+const gameTitle = document.getElementById("gameTitle");
+const message = document.getElementById("message");
+
+const platformDisplay = document.getElementById("platformDisplay");
+const supplyDisplayText = document.getElementById("supplyDisplayText");
+
+const leftBtn = document.getElementById("leftBtn");
+const rightBtn = document.getElementById("rightBtn");
+const activateBtn = document.getElementById("activateBtn");
+const startBtn = document.getElementById("startBtn");
+const restartBtn = document.getElementById("restartBtn");
+
+
+// ==========================================
+// GAME CONFIGURATION
+// ==========================================
+
+const WIDTH = canvas.width;
+const HEIGHT = canvas.height;
+
+const levels = [
+    {
+        name: "CRYOGENIC TRAINING VAULT",
+        target: 6,
+        hazards: 0,
+        joltStrength: 3,
+        maxTilt: 16,
+        difficulty: 1
+    },
+    {
+        name: "FROST FRACTURE VAULT",
+        target: 8,
+        hazards: 3,
+        joltStrength: 5,
+        maxTilt: 12,
+        difficulty: 2
+    },
+    {
+        name: "CRYO CORE MELTDOWN",
+        target: 10,
+        hazards: 5,
+        joltStrength: 7,
+        maxTilt: 9,
+        difficulty: 3
+    }
+];
+
+
+// ==========================================
+// GAME STATE VARIABLES
+// ==========================================
+
+let status = "ready";
+
+let currentLevel = 0;
+let score = 0;
+
+let stability = 100;
+let supply = 100;
+
+let ringAngle = 0;
+let platformTilt = 0;
+let precession = 0;
+
+let activations = 0;
+let balancedCycles = 0;
+
+let leftFlow = 50;
+let rightFlow = 50;
+
+let animationTime = 0;
+let lastJoltTime = 0;
+
+let hazards = [];
+let particles = [];
+
+let messageTimer = 0;
+
+
+// ==========================================
+// HELPER FUNCTIONS
+// ==========================================
+
+function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+}
+
+function random(min, max) {
+    return Math.random() * (max - min) + min;
+}
+
+function distance(x1, y1, x2, y2) {
+    return Math.hypot(x2 - x1, y2 - y1);
+}
+
+
+// ==========================================
+// LEVEL INITIALIZATION
+// ==========================================
+
+function startLevel() {
+
+    const level = levels[currentLevel];
+
+    stability = 100;
+    supply = 100;
+
+    ringAngle = 0;
+    platformTilt = 0;
+    precession = 0;
+
+    activations = 0;
+    balancedCycles = 0;
+
+    leftFlow = 50;
+    rightFlow = 50;
+
+    lastJoltTime = animationTime;
+
+    hazards = [];
+    particles = [];
+
+    createHazards();
+
+    status = "playing";
+
+    gameTitle.textContent = level.name;
+
+    message.textContent =
+        "Align the gyroscope and stabilize the platform.";
+
+    updateHUD();
+}
+
+
+// ==========================================
+// CREATE FROST FRACTURES
+// ==========================================
+
+function createHazards() {
+
+    const level = levels[currentLevel];
+
+    for (let i = 0; i < level.hazards; i++) {
+
+        hazards.push({
+            x: random(170, 830),
+            y: random(280, 440),
+            radius: random(18, 27),
+            speed: random(0.8, 1.7) *
+                (Math.random() < 0.5 ? -1 : 1),
+            phase: random(0, Math.PI * 2),
+            hit: false
+        });
+
+    }
+}
+
+
+// ==========================================
+// GYROSCOPE ROTATION
+// ==========================================
+
+function changeRotation(amount) {
+
+    if (status !== "playing") return;
+
+    ringAngle = clamp(
+        ringAngle + amount,
+        -45,
+        45
+    );
+
+    updateHUD();
+}
+
+
+// ==========================================
+// ACTIVATE FROST VALVE
+// ==========================================
+
+function activateMechanism() {
+
+    if (status !== "playing") return;
+
+    const level = levels[currentLevel];
+
+    activations++;
+
+    // Precession counteracts platform tilt.
+    precession = ringAngle * 0.18;
+
+    // External jolt affects the platform.
+    const jolt = random(
+        -level.joltStrength,
+        level.joltStrength
+    );
+
+    platformTilt = clamp(
+        platformTilt + jolt - precession,
+        -35,
+        35
+    );
+
+    // Supply throughput between two output chutes.
+    leftFlow = clamp(
+        50 + ringAngle * 1.1,
+        0,
+        100
+    );
+
+    rightFlow = 100 - leftFlow;
+
+    const imbalance = Math.abs(leftFlow - rightFlow);
+
+    // Balanced throughput earns points.
+    if (imbalance <= 30) {
+
+        balancedCycles++;
+
+        score += 100;
+
+        createParticles(500, 180, "#72edff", 12);
+
+    } else {
+
+        score += 25;
+
+    }
+
+    // Platform stability.
+    const tiltPenalty = Math.abs(platformTilt);
+
+    if (tiltPenalty <= level.maxTilt) {
+
+        stability = Math.min(100, stability + 3);
+
+        score += 50;
+
+    } else {
+
+        stability -= tiltPenalty * 0.7;
+
+    }
+
+    // Supply decreases with poor balancing.
+    supply -= imbalance * 0.035;
+
+    supply = clamp(supply, 0, 100);
+
+    // Reset ring gradually after activation.
+    ringAngle *= 0.35;
+
+    // Visual activation particles.
+    createParticles(500, 270, "#5beaff", 15);
+
+    updateHUD();
+
+    checkCollisions();
+
+    checkGameStatus();
+
+    if (status !== "playing") return;
+
+    // Level completion.
+    if (activations >= level.target) {
+
+        if (balancedCycles >= Math.ceil(level.target * 0.6) &&
+            stability >= 30 &&
+            supply >= 20) {
+
+            completeLevel();
+
+        } else {
+
+            message.textContent =
+                "Not stable enough! Balance the gyroscope better.";
+
+        }
+
+    }
+
+}
+
+
+// ==========================================
+// PLATFORM STABILIZATION
+// ==========================================
+
+function stabilizePlatform() {
+
+    if (status !== "playing") return;
+
+    const level = levels[currentLevel];
+
+    platformTilt *= 0.97;
+
+    if (Math.abs(platformTilt) > level.maxTilt) {
+
+        stability -= 0.04 * level.difficulty;
+
+    }
+
+    stability = clamp(stability, 0, 100);
+
+}
+
+
+// ==========================================
+// FROST HAZARD MOVEMENT
+// ==========================================
+
+function updateHazards() {
+
+    if (status !== "playing") return;
+
+    hazards.forEach(hazard => {
+
+        hazard.x += hazard.speed;
+
+        hazard.y += Math.sin(
+            animationTime * 0.002 + hazard.phase
+        ) * 0.25;
+
+        if (hazard.x < 100 || hazard.x > 900) {
+            hazard.speed *= -1;
+        }
+
+    });
+
+}
+
+
+// ==========================================
+// COLLISION DETECTION
+// ==========================================
+
+function checkCollisions() {
+
+    if (status !== "playing") return;
+
+    const platformX = 500;
+    const platformY = 390;
+
+    hazards.forEach(hazard => {
+
+        const collision = distance(
+            platformX + platformTilt * 2,
+            platformY,
+            hazard.x,
+            hazard.y
+        );
+
+        if (collision < hazard.radius + 35 &&
+            !hazard.hit) {
+
+            hazard.hit = true;
+
+            stability -= 12;
+            supply -= 5;
+
+            createParticles(
+                hazard.x,
+                hazard.y,
+                "#b6f5ff",
+                20
+            );
+
+            message.textContent =
+                "Frost fracture collision! Stability reduced.";
+
+        }
+
+    });
+
+    stability = clamp(stability, 0, 100);
+    supply = clamp(supply, 0, 100);
+
+}
+
+
+// ==========================================
+// PARTICLE EFFECTS
+// ==========================================
+
+function createParticles(x, y, color, amount) {
+
+    for (let i = 0; i < amount; i++) {
+
+        particles.push({
+
+            x: x,
+            y: y,
+
+            vx: random(-3, 3),
+            vy: random(-3, 3),
+
+            life: random(20, 40),
+
+            color: color
+
+        });
+
+    }
+
+}
+
+
+function updateParticles() {
+
+    particles.forEach(particle => {
+
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+
+        particle.life--;
+
+    });
+
+    particles = particles.filter(
+        particle => particle.life > 0
+    );
+
+}
+
+
+// ==========================================
+// HUD UPDATE
+// ==========================================
+
+function updateHUD() {
+
+    const level = levels[currentLevel];
+
+    levelDisplay.textContent =
+        (currentLevel + 1) + " / " + levels.length;
+
+    stabilityDisplay.textContent =
+        Math.round(stability) + "%";
+
+    supplyDisplay.textContent =
+        Math.round(supply) + "%";
+
+    hazardDisplay.textContent =
+        hazards.length;
+
+    scoreDisplay.textContent = score;
+
+    platformDisplay.textContent =
+        "Platform Tilt: " + platformTilt.toFixed(1) + "°";
+
+    supplyDisplayText.textContent =
+        "Left Chute: " + Math.round(leftFlow) +
+        "% | Right Chute: " + Math.round(rightFlow) + "%";
+
+    if (stability < 35) {
+
+        stabilityDisplay.style.color = "#ff6666";
+
+    } else {
+
+        stabilityDisplay.style.color = "#ffffff";
+
+    }
+
+}
+
+
+// ==========================================
+// LEVEL COMPLETION
+// ==========================================
+
+function completeLevel() {
+
+    status = "levelComplete";
+
+    score += 500;
+
+    updateHUD();
+
+    createParticles(500, 250, "#8dfaff", 45);
+
+    if (currentLevel < levels.length - 1) {
+
+        gameTitle.textContent = "LEVEL COMPLETED!";
+
+        message.textContent =
+            "Excellent! Preparing the next cryogenic vault.";
+
+        setTimeout(() => {
+
+            if (status !== "levelComplete") return;
+
+            currentLevel++;
+
+            startLevel();
+
+        }, 2500);
+
+    } else {
+
+        status = "won";
+
+        gameTitle.textContent = "CRYO CORE STABILIZED!";
+
+        message.textContent =
+            "Victory! You completed all three cryogenic levels. Final Score: " +
+            score;
+
+    }
+
+}
+
+
+// ==========================================
+// GAME OVER
+// ==========================================
+
+function gameOver() {
+
+    status = "lost";
+
+    gameTitle.textContent = "SYSTEM FAILURE";
+
+    message.textContent =
+        "The gyroscope lost stability. Restart the level and try again.";
+
+}
+
+
+// ==========================================
+// CHECK GAME STATUS
+// ==========================================
+
+function checkGameStatus() {
+
+    if (stability <= 0 || supply <= 0) {
+
+        gameOver();
+
+    }
+
+}
+
+
+// ==========================================
+// DRAW BACKGROUND
+// ==========================================
+
+function drawBackground() {
+
+    const gradient = ctx.createLinearGradient(
+        0, 0, 0, HEIGHT
+    );
+
+    gradient.addColorStop(0, "#102e43");
+    gradient.addColorStop(1, "#061522");
+
+    ctx.fillStyle = gradient;
+
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    // Background grid.
+    ctx.strokeStyle = "#23465a";
+    ctx.lineWidth = 1;
+
+    for (let x = 0; x < WIDTH; x += 50) {
+
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, HEIGHT);
+        ctx.stroke();
+
+    }
+
+    for (let y = 0; y < HEIGHT; y += 50) {
+
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(WIDTH, y);
+        ctx.stroke();
+
+    }
+
+    // Frozen vault title.
+    ctx.fillStyle = "#bcefff";
+    ctx.font = "bold 22px Arial";
+
+    ctx.fillText("CRYOGENIC STORAGE VAULT", 30, 40);
+
+}
+
+
+// ==========================================
+// DRAW GYROSCOPE
+// ==========================================
+
+function drawGyroscope() {
+
+    const centerX = 500;
+    const centerY = 260;
+
+    ctx.save();
+
+    ctx.translate(centerX, centerY);
+
+    // Outer rotating ring.
+    ctx.rotate(ringAngle * Math.PI / 180);
+
+    ctx.strokeStyle = "#43d8ff";
+    ctx.lineWidth = 13;
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 115, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Inner ring.
+    ctx.strokeStyle = "#8ef5ff";
+    ctx.lineWidth = 8;
+
+    ctx.beginPath();
+    ctx.ellipse(
+        0, 0, 75, 110, 0.5, 0, Math.PI * 2
+    );
+    ctx.stroke();
+
+    // Gimbal nodes.
+    const nodePositions = [
+        [0, -115],
+        [115, 0],
+        [0, 115],
+        [-115, 0]
+    ];
+
+    nodePositions.forEach(position => {
+
+        ctx.fillStyle = "#baf8ff";
+
+        ctx.beginPath();
+
+        ctx.arc(
+            position[0],
+            position[1],
+            12,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+
+    });
+
+    ctx.restore();
+
+    // Central frost valve.
+    ctx.fillStyle = "#146b91";
+
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, 38, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#a1f3ff";
+    ctx.lineWidth = 5;
+
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, 27, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 13px Arial";
+    ctx.textAlign = "center";
+
+    ctx.fillText("VALVE", centerX, centerY + 5);
+
+    ctx.textAlign = "left";
+
+}
+
+
+// ==========================================
+// DRAW TILTING PLATFORM
+// ==========================================
+
+function drawPlatform() {
+
+    ctx.save();
+
+    ctx.translate(500, 410);
+
+    ctx.rotate(platformTilt * Math.PI / 180);
+
+    // Platform body.
+    ctx.fillStyle = "#637d8e";
+
+    ctx.fillRect(-260, -12, 520, 25);
+
+    // Platform top.
+    ctx.fillStyle = "#b5eaff";
+
+    ctx.fillRect(-260, -12, 520, 5);
+
+    // Platform supports.
+    ctx.fillStyle = "#344e60";
+
+    ctx.fillRect(-210, 13, 30, 65);
+    ctx.fillRect(180, 13, 30, 65);
+
+    // Energy orb.
+    ctx.fillStyle = "#56e8ff";
+    ctx.shadowColor = "#56e8ff";
+    ctx.shadowBlur = 18;
+
+    ctx.beginPath();
+    ctx.arc(0, -35, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+
+    ctx.restore();
+
+}
+
+
+// ==========================================
+// DRAW OUTPUT CHUTES
+// ==========================================
+
+function drawOutputChutes() {
+
+    const chutes = [
+        {
+            x: 90,
+            value: leftFlow,
+            name: "LEFT CHUTE"
+        },
+        {
+            x: 750,
+            value: rightFlow,
+            name: "RIGHT CHUTE"
+        }
+    ];
+
+    chutes.forEach(chute => {
+
+        ctx.fillStyle = "#263f50";
+
+        ctx.fillRect(chute.x, 500, 160, 30);
+
+        ctx.fillStyle = "#40d9ff";
+
+        ctx.fillRect(
+            chute.x,
+            500,
+            160 * chute.value / 100,
+            30
+        );
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 13px Arial";
+
+        ctx.fillText(
+            chute.name + " " + Math.round(chute.value) + "%",
+            chute.x,
+            490
+        );
+
+    });
+
+}
+
+
+// ==========================================
+// DRAW FROST FRACTURES
+// ==========================================
+
+function drawHazards() {
+
+    hazards.forEach(hazard => {
+
+        ctx.save();
+
+        ctx.translate(hazard.x, hazard.y);
+
+        ctx.fillStyle = hazard.hit ? "#516a78" : "#b4f5ff";
+
+        ctx.strokeStyle = "#5edcff";
+        ctx.lineWidth = 3;
+
+        ctx.beginPath();
+
+        ctx.moveTo(-hazard.radius, -hazard.radius);
+        ctx.lineTo(0, -hazard.radius * 0.4);
+        ctx.lineTo(hazard.radius, -hazard.radius);
+        ctx.lineTo(hazard.radius * 0.4, 0);
+        ctx.lineTo(hazard.radius, hazard.radius);
+        ctx.lineTo(0, hazard.radius * 0.4);
+        ctx.lineTo(-hazard.radius, hazard.radius);
+        ctx.lineTo(-hazard.radius * 0.4, 0);
+
+        ctx.closePath();
+
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+
+    });
+
+}
+
+
+// ==========================================
+// DRAW PARTICLES
+// ==========================================
+
+function drawParticles() {
+
+    particles.forEach(particle => {
+
+        ctx.globalAlpha = particle.life / 40;
+
+        ctx.fillStyle = particle.color;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            particle.x,
+            particle.y,
+            3,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+
+    });
+
+    ctx.globalAlpha = 1;
+
+}
+
+
+// ==========================================
+// DRAW LEVEL INFORMATION
+// ==========================================
+
+function drawLevelInformation() {
+
+    const level = levels[currentLevel];
+
+    ctx.fillStyle = "#d5f5ff";
+    ctx.font = "bold 16px Arial";
+
+    ctx.fillText(
+        "TARGET ACTIVATIONS: " + level.target,
+        30,
+        80
+    );
+
+    ctx.fillText(
+        "COMPLETED: " + activations,
+        30,
+        105
+    );
+
+    ctx.fillText(
+        "BALANCED CYCLES: " + balancedCycles,
+        30,
+        130
+    );
+
+}
+
+
+// ==========================================
+// MAIN RENDER FUNCTION
+// ==========================================
+
+function render() {
+
+    drawBackground();
+
+    drawLevelInformation();
+
+    drawGyroscope();
+
+    drawPlatform();
+
+    drawOutputChutes();
+
+    drawHazards();
+
+    drawParticles();
+
+}
+
+
+// ==========================================
+// GAME UPDATE
+// ==========================================
+
+function update() {
+
+    if (status === "playing") {
+
+        animationTime++;
+
+        stabilizePlatform();
+
+        updateHazards();
+
+        updateParticles();
+
+        // Periodic external jolts.
+        if (animationTime - lastJoltTime > 180) {
+
+            const level = levels[currentLevel];
+
+            platformTilt += random(
+                -level.joltStrength,
+                level.joltStrength
+            );
+
+            lastJoltTime = animationTime;
+
+        }
+
+        checkCollisions();
+
+        checkGameStatus();
+
+        updateHUD();
+
+    } else {
+
+        updateParticles();
+
+    }
+
+}
+
+
+// ==========================================
+// GAME LOOP
+// ==========================================
+
+function gameLoop() {
+
+    update();
+
+    render();
+
+    requestAnimationFrame(gameLoop);
+
+}
+
+
+// ==========================================
+// KEYBOARD CONTROLS
+// ==========================================
+
+document.addEventListener("keydown", event => {
+
+    if (
+        event.key === "ArrowLeft" ||
+        event.key.toLowerCase() === "a"
+    ) {
+
+        event.preventDefault();
+
+        changeRotation(-5);
+
+    }
+
+    if (
+        event.key === "ArrowRight" ||
+        event.key.toLowerCase() === "d"
+    ) {
+
+        event.preventDefault();
+
+        changeRotation(5);
+
+    }
+
+    if (event.code === "Space") {
+
+        event.preventDefault();
+
+        activateMechanism();
+
+    }
+
+});
+
+
+// ==========================================
+// BUTTON CONTROLS
+// ==========================================
+
+leftBtn.addEventListener("click", () => {
+    changeRotation(-5);
+});
+
+rightBtn.addEventListener("click", () => {
+    changeRotation(5);
+});
+
+activateBtn.addEventListener("click", () => {
+    activateMechanism();
+});
+
+startBtn.addEventListener("click", () => {
+
+    if (status === "ready") {
+
+        startLevel();
+
+    } else if (status === "won" || status === "lost") {
+
+        restartGame();
+
+    }
+
+});
+
+restartBtn.addEventListener("click", () => {
+    restartGame();
+});
+
+
+// ==========================================
+// MOUSE CONTROLS
+// ==========================================
+
+canvas.addEventListener("click", event => {
+
+    if (status !== "playing") return;
+
+    const rect = canvas.getBoundingClientRect();
+
+    const scaleX = WIDTH / rect.width;
+    const scaleY = HEIGHT / rect.height;
+
+    const mouseX = (event.clientX - rect.left) * scaleX;
+    const mouseY = (event.clientY - rect.top) * scaleY;
+
+    if (mouseY < 340) {
+
+        if (mouseX < WIDTH / 2) {
+
+            changeRotation(-5);
+
+        } else {
+
+            changeRotation(5);
+
+        }
+
+    } else {
+
+        activateMechanism();
+
+    }
+
+});
+
+
+// ==========================================
+// RESTART GAME
+// ==========================================
+
+function restartGame() {
+
+    currentLevel = 0;
+
+    score = 0;
+
+    startLevel();
+
+}
+
+
+// ==========================================
+// INITIALIZE GAME
+// ==========================================
+
+function initializeGame() {
+
+    status = "ready";
+
+    currentLevel = 0;
+
+    score = 0;
+
+    stability = 100;
+    supply = 100;
+
+    gameTitle.textContent =
+        "CRYOGENIC TRAINING VAULT";
+
+    message.textContent =
+        "Press START GAME to begin your gyroscope challenge.";
+
+    updateHUD();
+
+    render();
+
+}
+
+
+// ==========================================
+// START APPLICATION
+// ==========================================
+
+initializeGame();
+
+gameLoop();
