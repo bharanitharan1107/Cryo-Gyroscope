@@ -48,4 +48,48 @@ Players must also avoid brittle frost fractures and maintain system stability to
 - Requires precise platform stabilization.
 - Challenges players to maintain balanced supply throughput.
 
-##
+## Controls
+
+| Key / Button | Action |
+|---|---|
+| A / Left Arrow | Rotate gyroscope left (tap or hold) |
+| D / Right Arrow | Rotate gyroscope right (tap or hold) |
+| Space | Activate frost valve |
+| P / Escape | Pause or resume game |
+| Enter | Start game / Play again |
+| R | Restart current level |
+| Left / Right Button (click or hold) | Rotate gyroscope left or right |
+| Activate / Pause / Sound / Level Buttons | Activate valve, pause, toggle audio, or switch vault |
+| Restart Button | Restart the current vault level |
+
+## Features
+- Three cryogenic vault levels with direct vault selection buttons.
+- 2D HTML5 Canvas strategy gameplay with delta-time scaled physics.
+- Gyroscope alignment arc and platform safe-tilt indicator.
+- Balanced throughput tracking across competing Left and Right output chutes.
+- Moving brittle frost fracture hazards with collision cooldowns and external jolts.
+- Animated cryogenic mist, spinning inner gimbal ring, pulsing energy orb, screen shake, and floating popups.
+- Synthesized Web Audio API cryo sound effects with mute toggle.
+- Persistent Best Score saved in `localStorage`.
+- Pause/resume overlay, ARIA live announcements, and `prefers-reduced-motion` support.
+
+## Project Structure
+
+```text
+Cryo-Gyroscope/
+│
+├── index.html
+├── style.css
+├── game.js
+├── README.md
+├── .gitignore
+└── tests/
+    └── game.test.js
+```
+
+## Running Tests
+Requires Node.js (v18+):
+
+```bash
+node --test tests/game.test.js
+```
