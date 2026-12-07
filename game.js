@@ -721,6 +721,41 @@ function drawGyroscope() {
 
     ctx.fillText("VALVE", centerX, centerY + 5);
 
+    // Alignment safe-zone arc (|ringAngle| <= 13.6 keeps chute imbalance <= 30%)
+    const arcRadius = 136;
+    const maxSpan = 45 * Math.PI / 180;
+    const safeSpan = 13.6 * Math.PI / 180;
+    const ringSafe = Math.abs(ringAngle) <= 13.6;
+
+    ctx.strokeStyle = "#1d4559";
+    ctx.lineWidth = 6;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, arcRadius, -Math.PI / 2 - maxSpan, -Math.PI / 2 + maxSpan);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#4be39b";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, arcRadius, -Math.PI / 2 - safeSpan, -Math.PI / 2 + safeSpan);
+    ctx.stroke();
+
+    const pointerAngle = -Math.PI / 2 + ringAngle * Math.PI / 180;
+    ctx.fillStyle = ringSafe ? "#8effc8" : "#ff9d5c";
+    ctx.beginPath();
+    ctx.arc(
+        centerX + Math.cos(pointerAngle) * arcRadius,
+        centerY + Math.sin(pointerAngle) * arcRadius,
+        6,
+        0,
+        Math.PI * 2
+    );
+    ctx.fill();
+
+    ctx.fillStyle = ringSafe ? "#a9f5ff" : "#ffb480";
+    ctx.font = "bold 13px Arial";
+    ctx.fillText(`RING: ${ringAngle.toFixed(1)}°`, centerX, centerY - 148);
+
     ctx.textAlign = "left";
 
 }
@@ -732,6 +767,9 @@ function drawGyroscope() {
 
 function drawPlatform() {
 
+    const level = levels[currentLevel];
+    const tiltSafe = Math.abs(platformTilt) <= level.maxTilt;
+
     ctx.save();
 
     ctx.translate(500, 410);
@@ -739,12 +777,12 @@ function drawPlatform() {
     ctx.rotate(platformTilt * Math.PI / 180);
 
     // Platform body.
-    ctx.fillStyle = "#637d8e";
+    ctx.fillStyle = tiltSafe ? "#637d8e" : "#8e5858";
 
     ctx.fillRect(-260, -12, 520, 25);
 
     // Platform top.
-    ctx.fillStyle = "#b5eaff";
+    ctx.fillStyle = tiltSafe ? "#b5eaff" : "#ff9b9b";
 
     ctx.fillRect(-260, -12, 520, 5);
 
