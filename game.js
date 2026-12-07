@@ -825,6 +825,19 @@ function drawPlatform() {
 
 function drawOutputChutes() {
 
+    const imbalance = Math.abs(leftFlow - rightFlow);
+    const isBalanced = imbalance <= 30;
+
+    // Conduit pipes feeding each chute
+    ctx.strokeStyle = isBalanced ? "rgba(64, 217, 255, 0.35)" : "rgba(255, 165, 92, 0.45)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(290, 485);
+    ctx.lineTo(170, 500);
+    ctx.moveTo(710, 485);
+    ctx.lineTo(830, 500);
+    ctx.stroke();
+
     const chutes = [
         {
             x: 90,
@@ -844,7 +857,7 @@ function drawOutputChutes() {
 
         ctx.fillRect(chute.x, 500, 160, 30);
 
-        ctx.fillStyle = "#40d9ff";
+        ctx.fillStyle = isBalanced ? "#40d9ff" : "#ff9d5c";
 
         ctx.fillRect(
             chute.x,
@@ -852,6 +865,18 @@ function drawOutputChutes() {
             160 * chute.value / 100,
             30
         );
+
+        // Ideal 50% balance notch
+        ctx.strokeStyle = "#e9faff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(chute.x + 80, 496);
+        ctx.lineTo(chute.x + 80, 534);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#4fa4c4";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(chute.x, 500, 160, 30);
 
         ctx.fillStyle = "#ffffff";
         ctx.font = "bold 13px Arial";
