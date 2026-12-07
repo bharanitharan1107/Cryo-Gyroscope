@@ -27,6 +27,7 @@ const leftBtn = document.getElementById("leftBtn");
 const rightBtn = document.getElementById("rightBtn");
 const activateBtn = document.getElementById("activateBtn");
 const startBtn = document.getElementById("startBtn");
+const pauseBtn = document.getElementById("pauseBtn");
 const restartBtn = document.getElementById("restartBtn");
 
 
@@ -157,6 +158,8 @@ function startLevel() {
 
     startBtn.textContent = "GAME IN PROGRESS";
     startBtn.disabled = true;
+    pauseBtn.textContent = "PAUSE";
+    pauseBtn.disabled = false;
 
     gameTitle.textContent = level.name;
 
@@ -557,6 +560,8 @@ function updateHUD() {
 function completeLevel() {
 
     status = "levelComplete";
+    pauseBtn.disabled = true;
+    pauseBtn.textContent = "PAUSE";
 
     score += 500;
 
@@ -609,6 +614,8 @@ function gameOver() {
 
     startBtn.textContent = "TRY AGAIN";
     startBtn.disabled = false;
+    pauseBtn.disabled = true;
+    pauseBtn.textContent = "PAUSE";
 
     gameTitle.textContent = "SYSTEM FAILURE";
 
@@ -1095,6 +1102,21 @@ function render() {
 
     ctx.restore();
 
+    if (status === "paused") {
+        ctx.fillStyle = "rgba(6, 21, 34, 0.72)";
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+        ctx.fillStyle = "#75e4ff";
+        ctx.font = "bold 40px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("PAUSED", WIDTH / 2, 285);
+
+        ctx.fillStyle = "#d5f5ff";
+        ctx.font = "16px Arial";
+        ctx.fillText("Press P, Esc, or RESUME to continue", WIDTH / 2, 325);
+        ctx.textAlign = "left";
+    }
+
 }
 
 
@@ -1231,6 +1253,11 @@ document.addEventListener("keydown", event => {
         restartCurrentLevel();
     }
 
+    if ((event.code === "KeyP" || event.code === "Escape") && !event.repeat) {
+        event.preventDefault();
+        togglePause();
+    }
+
 });
 
 document.addEventListener("keyup", event => {
@@ -1294,6 +1321,26 @@ function handleStartAction() {
     }
 
 }
+
+function togglePause() {
+    if (status === "playing") {
+        status = "paused";
+        keyLeft = false;
+        keyRight = false;
+        holdLeft = false;
+        holdRight = false;
+        pauseBtn.textContent = "RESUME";
+        gameTitle.textContent = "SYSTEM PAUSED";
+        message.textContent = "Cryo vault paused. Press P or RESUME to continue.";
+    } else if (status === "paused") {
+        status = "playing";
+        pauseBtn.textContent = "PAUSE";
+        gameTitle.textContent = levels[currentLevel].name;
+        message.textContent = "Align the gyroscope and stabilize the platform.";
+    }
+}
+
+pauseBtn.addEventListener("click", togglePause);
 
 startBtn.addEventListener("click", handleStartAction);
 

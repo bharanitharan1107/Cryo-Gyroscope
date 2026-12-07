@@ -244,12 +244,14 @@ button:disabled {
     transform: translateY(-2px);
 }
 
-#restartBtn {
+#restartBtn,
+#pauseBtn {
     background: linear-gradient(145deg, #536e85, #304b63);
     color: white;
 }
 
-#restartBtn:hover {
+#restartBtn:hover,
+#pauseBtn:hover {
     background: #6c8da8;
 }
 
