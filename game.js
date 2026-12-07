@@ -970,6 +970,7 @@ function drawParticles() {
 function drawLevelInformation() {
 
     const level = levels[currentLevel];
+    const minBalanced = Math.ceil(level.target * 0.6);
 
     ctx.fillStyle = "#d5f5ff";
     ctx.font = "bold 16px Arial";
@@ -987,10 +988,29 @@ function drawLevelInformation() {
     );
 
     ctx.fillText(
-        "BALANCED CYCLES: " + balancedCycles,
+        `BALANCED CYCLES: ${balancedCycles} / ${minBalanced}`,
         30,
         130
     );
+
+    // Top-right Stability and Supply canvas bars
+    const barX = 770;
+    const barW = 200;
+
+    ctx.fillStyle = "#163547";
+    ctx.fillRect(barX, 28, barW, 12);
+    ctx.fillStyle = stability > 50 ? "#4be39b" : stability > 25 ? "#ffb347" : "#ff5a5a";
+    ctx.fillRect(barX, 28, barW * stability / 100, 12);
+    ctx.fillStyle = "#bcefff";
+    ctx.font = "bold 11px Arial";
+    ctx.fillText(`STABILITY ${Math.round(stability)}%`, barX, 22);
+
+    ctx.fillStyle = "#163547";
+    ctx.fillRect(barX, 62, barW, 12);
+    ctx.fillStyle = supply > 50 ? "#43d8ff" : supply > 25 ? "#ffb347" : "#ff5a5a";
+    ctx.fillRect(barX, 62, barW * supply / 100, 12);
+    ctx.fillStyle = "#bcefff";
+    ctx.fillText(`SUPPLY ${Math.round(supply)}%`, barX, 56);
 
 }
 
