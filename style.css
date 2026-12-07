@@ -22,6 +22,7 @@ body {
 button {
     font-family: inherit;
     cursor: pointer;
+    touch-action: manipulation;
     transition: 0.25s ease;
 }
 
@@ -395,4 +396,16 @@ button:focus-visible {
         width: 100%;
     }
 
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button {
+        transition: none;
+    }
+
+    button:hover,
+    .control-buttons button:hover,
+    .action-buttons button:hover {
+        transform: none;
+    }
 }

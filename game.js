@@ -249,6 +249,7 @@ function startLevel() {
     startBtn.textContent = "GAME IN PROGRESS";
     startBtn.disabled = true;
     pauseBtn.textContent = "PAUSE";
+    pauseBtn.setAttribute("aria-pressed", "false");
     pauseBtn.disabled = false;
 
     gameTitle.textContent = level.name;
@@ -569,6 +570,12 @@ function createPopup(x, y, text, color = "#8ef5ff") {
 }
 
 function triggerShake(intensity = 6, duration = 12) {
+    const reducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) return;
+
     shakeIntensity = Math.max(shakeIntensity, intensity);
     shakeTime = Math.max(shakeTime, duration);
 }
@@ -1429,11 +1436,13 @@ function togglePause() {
         holdLeft = false;
         holdRight = false;
         pauseBtn.textContent = "RESUME";
+        pauseBtn.setAttribute("aria-pressed", "true");
         gameTitle.textContent = "SYSTEM PAUSED";
         message.textContent = "Cryo vault paused. Press P or RESUME to continue.";
     } else if (status === "paused") {
         status = "playing";
         pauseBtn.textContent = "PAUSE";
+        pauseBtn.setAttribute("aria-pressed", "false");
         gameTitle.textContent = levels[currentLevel].name;
         message.textContent = "Align the gyroscope and stabilize the platform.";
     }
