@@ -31,6 +31,7 @@ const startBtn = document.getElementById("startBtn");
 const pauseBtn = document.getElementById("pauseBtn");
 const restartBtn = document.getElementById("restartBtn");
 const muteBtn = document.getElementById("muteBtn");
+const levelButtons = document.querySelectorAll(".level-btn");
 
 
 // ==========================================
@@ -256,9 +257,8 @@ function startLevel() {
         "Align the gyroscope and stabilize the platform.";
 
     updateHUD();
+    updateLevelButtons();
 }
-
-
 // ==========================================
 // CREATE FROST FRACTURES
 // ==========================================
@@ -299,9 +299,8 @@ function changeRotation(amount) {
     );
 
     updateHUD();
+    updateLevelButtons();
 }
-
-
 // ==========================================
 // ACTIVATE FROST VALVE
 // ==========================================
@@ -1439,6 +1438,25 @@ function togglePause() {
         message.textContent = "Align the gyroscope and stabilize the platform.";
     }
 }
+
+function updateLevelButtons() {
+    levelButtons.forEach(btn => {
+        const idx = Number(btn.dataset.level);
+        const isActive = idx === currentLevel;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-pressed", String(isActive));
+    });
+}
+
+levelButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.level);
+        if (!Number.isInteger(idx) || idx < 0 || idx >= levels.length) return;
+        currentLevel = idx;
+        if (status === "ready") score = 0;
+        startLevel();
+    });
+});
 
 function toggleMute() {
     isMuted = !isMuted;

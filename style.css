@@ -257,6 +257,37 @@ button:disabled {
     background: #6c8da8;
 }
 
+.level-selector {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.level-btn {
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid #28617d;
+    background: #102a3b;
+    color: #a9d9e9;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+
+.level-btn:hover {
+    background: #17445a;
+    color: #ffffff;
+}
+
+.level-btn.active {
+    background: linear-gradient(145deg, #176184, #10405d);
+    border-color: #54e5ed;
+    color: #ffffff;
+    box-shadow: 0 0 12px #32cfff55;
+}
+
 /* =====================================
    INSTRUCTIONS
 ===================================== */
