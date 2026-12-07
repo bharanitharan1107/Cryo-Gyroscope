@@ -631,6 +631,16 @@ function drawBackground() {
 
     }
 
+    // Cryogenic mist motes
+    for (let i = 0; i < 10; i++) {
+        const mistY = 580 - ((animationTime * 0.65 + i * 62) % 540);
+        const mistX = 65 + i * 95 + Math.sin(animationTime * 0.03 + i) * 20;
+        ctx.fillStyle = "rgba(142, 245, 255, 0.25)";
+        ctx.beginPath();
+        ctx.arc(mistX, mistY, 2 + (i % 3), 0, Math.PI * 2);
+        ctx.fill();
+    }
+
     // Frozen vault title.
     ctx.fillStyle = "#bcefff";
     ctx.font = "bold 22px Arial";
@@ -663,13 +673,13 @@ function drawGyroscope() {
     ctx.arc(0, 0, 115, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Inner ring.
+    // Inner ring with gentle precession spin.
     ctx.strokeStyle = "#8ef5ff";
     ctx.lineWidth = 8;
 
     ctx.beginPath();
     ctx.ellipse(
-        0, 0, 75, 110, 0.5, 0, Math.PI * 2
+        0, 0, 75, 110, 0.5 + animationTime * 0.015, 0, Math.PI * 2
     );
     ctx.stroke();
 
@@ -793,12 +803,13 @@ function drawPlatform() {
     ctx.fillRect(180, 13, 30, 65);
 
     // Energy orb.
-    ctx.fillStyle = "#56e8ff";
-    ctx.shadowColor = "#56e8ff";
+    const orbPulse = 17 + Math.sin(animationTime * 0.08) * 2.5;
+    ctx.fillStyle = tiltSafe ? "#56e8ff" : "#ff8d7a";
+    ctx.shadowColor = tiltSafe ? "#56e8ff" : "#ff8d7a";
     ctx.shadowBlur = 18;
 
     ctx.beginPath();
-    ctx.arc(0, -35, 18, 0, Math.PI * 2);
+    ctx.arc(0, -35, orbPulse, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.shadowBlur = 0;
