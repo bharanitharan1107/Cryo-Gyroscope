@@ -98,6 +98,9 @@ let holdRight = false;
 
 let hazards = [];
 let particles = [];
+let popups = [];
+let shakeTime = 0;
+let shakeIntensity = 0;
 
 let messageTimer = 0;
 
@@ -144,6 +147,9 @@ function startLevel() {
 
     hazards = [];
     particles = [];
+    popups = [];
+    shakeTime = 0;
+    shakeIntensity = 0;
 
     createHazards();
 
@@ -243,17 +249,19 @@ function activateMechanism() {
     const imbalance = Math.abs(leftFlow - rightFlow);
 
     // Balanced throughput earns points.
+    let gainedScore = 25;
     if (imbalance <= 30) {
 
         balancedCycles++;
 
-        score += 100;
+        gainedScore = 100;
+        score += gainedScore;
 
         createParticles(500, 180, "#72edff", 12);
 
     } else {
 
-        score += 25;
+        score += gainedScore;
 
     }
 
@@ -264,11 +272,15 @@ function activateMechanism() {
 
         stability = Math.min(100, stability + 3);
 
+        gainedScore += 50;
         score += 50;
+        createPopup(500, 195, `+${gainedScore} BALANCED`, "#72edff");
 
     } else {
 
         stability -= tiltPenalty * 0.7;
+        createPopup(500, 340, "PLATFORM UNSTABLE!", "#ff8d7a");
+        triggerShake(5, 10);
 
     }
 
@@ -408,6 +420,8 @@ function checkCollisions() {
                 "#b6f5ff",
                 20
             );
+            createPopup(hazard.x, hazard.y - 25, "-12% FROST HIT", "#ff7a7a");
+            triggerShake(7, 14);
 
             message.textContent =
                 "Frost fracture collision! Stability reduced.";
@@ -449,6 +463,21 @@ function createParticles(x, y, color, amount) {
 }
 
 
+function createPopup(x, y, text, color = "#8ef5ff") {
+    popups.push({
+        x,
+        y,
+        text,
+        color,
+        life: 48
+    });
+}
+
+function triggerShake(intensity = 6, duration = 12) {
+    shakeIntensity = Math.max(shakeIntensity, intensity);
+    shakeTime = Math.max(shakeTime, duration);
+}
+
 function updateParticles(deltaFactor = 1) {
 
     particles.forEach(particle => {
@@ -463,6 +492,18 @@ function updateParticles(deltaFactor = 1) {
     particles = particles.filter(
         particle => particle.life > 0
     );
+
+    popups.forEach(popup => {
+        popup.y -= 0.7 * deltaFactor;
+        popup.life -= deltaFactor;
+    });
+
+    popups = popups.filter(popup => popup.life > 0);
+
+    if (shakeTime > 0) {
+        shakeTime = Math.max(0, shakeTime - deltaFactor);
+        if (shakeTime === 0) shakeIntensity = 0;
+    }
 
 }
 
@@ -958,6 +999,15 @@ function drawParticles() {
 
     });
 
+    popups.forEach(popup => {
+        ctx.globalAlpha = Math.min(1, popup.life / 18);
+        ctx.fillStyle = popup.color;
+        ctx.font = "bold 14px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(popup.text, popup.x, popup.y);
+    });
+
+    ctx.textAlign = "left";
     ctx.globalAlpha = 1;
 
 }
@@ -1021,6 +1071,14 @@ function drawLevelInformation() {
 
 function render() {
 
+    ctx.save();
+    if (shakeTime > 0) {
+        ctx.translate(
+            (Math.random() - 0.5) * shakeIntensity * 2,
+            (Math.random() - 0.5) * shakeIntensity * 2
+        );
+    }
+
     drawBackground();
 
     drawLevelInformation();
@@ -1034,6 +1092,8 @@ function render() {
     drawHazards();
 
     drawParticles();
+
+    ctx.restore();
 
 }
 
@@ -1066,6 +1126,8 @@ function update(deltaFactor = 1) {
                 -35,
                 35
             );
+            createPopup(500, 355, "EXTERNAL JOLT!", "#ffd166");
+            triggerShake(4, 8);
 
             lastJoltTime = animationTime;
 
