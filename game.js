@@ -149,6 +149,9 @@ function startLevel() {
 
     status = "playing";
 
+    startBtn.textContent = "GAME IN PROGRESS";
+    startBtn.disabled = true;
+
     gameTitle.textContent = level.name;
 
     message.textContent =
@@ -541,6 +544,9 @@ function completeLevel() {
 
         status = "won";
 
+        startBtn.textContent = "PLAY AGAIN";
+        startBtn.disabled = false;
+
         gameTitle.textContent = "CRYO CORE STABILIZED!";
 
         message.textContent =
@@ -559,6 +565,9 @@ function completeLevel() {
 function gameOver() {
 
     status = "lost";
+
+    startBtn.textContent = "TRY AGAIN";
+    startBtn.disabled = false;
 
     gameTitle.textContent = "SYSTEM FAILURE";
 
@@ -1056,6 +1065,16 @@ document.addEventListener("keydown", event => {
 
     }
 
+    if (event.code === "Enter" && !event.repeat) {
+        event.preventDefault();
+        handleStartAction();
+    }
+
+    if (event.code === "KeyR" && !event.repeat) {
+        event.preventDefault();
+        restartCurrentLevel();
+    }
+
 });
 
 document.addEventListener("keyup", event => {
@@ -1106,7 +1125,7 @@ activateBtn.addEventListener("click", () => {
     activateMechanism();
 });
 
-startBtn.addEventListener("click", () => {
+function handleStartAction() {
 
     if (status === "ready") {
 
@@ -1118,7 +1137,9 @@ startBtn.addEventListener("click", () => {
 
     }
 
-});
+}
+
+startBtn.addEventListener("click", handleStartAction);
 
 function restartCurrentLevel() {
     if (status === "ready" || status === "won") {

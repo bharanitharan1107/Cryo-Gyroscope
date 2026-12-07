@@ -25,6 +25,13 @@ button {
     transition: 0.25s ease;
 }
 
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
 .game-container {
     width: 100%;
     max-width: 1150px;
