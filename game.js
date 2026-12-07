@@ -91,6 +91,11 @@ let animationTime = 0;
 let lastJoltTime = 0;
 let lastTimestamp = 0;
 
+let keyLeft = false;
+let keyRight = false;
+let holdLeft = false;
+let holdRight = false;
+
 let hazards = [];
 let particles = [];
 
@@ -940,6 +945,8 @@ function update(deltaFactor = 1) {
 
         animationTime += deltaFactor;
 
+        updateRotationControls(deltaFactor);
+
         stabilizePlatform(deltaFactor);
 
         updateHazards(deltaFactor);
@@ -1004,6 +1011,18 @@ function gameLoop(timestamp = 0) {
 // KEYBOARD CONTROLS
 // ==========================================
 
+function updateRotationControls(deltaFactor = 1) {
+    if (status !== "playing") return;
+
+    const step = 0.75 * deltaFactor;
+    if (keyLeft || holdLeft) {
+        ringAngle = clamp(ringAngle - step, -45, 45);
+    }
+    if (keyRight || holdRight) {
+        ringAngle = clamp(ringAngle + step, -45, 45);
+    }
+}
+
 document.addEventListener("keydown", event => {
 
     if (
@@ -1012,8 +1031,8 @@ document.addEventListener("keydown", event => {
     ) {
 
         event.preventDefault();
-
-        changeRotation(-5);
+        keyLeft = true;
+        if (!event.repeat) changeRotation(-4);
 
     }
 
@@ -1023,8 +1042,8 @@ document.addEventListener("keydown", event => {
     ) {
 
         event.preventDefault();
-
-        changeRotation(5);
+        keyRight = true;
+        if (!event.repeat) changeRotation(4);
 
     }
 
@@ -1039,18 +1058,49 @@ document.addEventListener("keydown", event => {
 
 });
 
+document.addEventListener("keyup", event => {
+    if (
+        event.key === "ArrowLeft" ||
+        event.key.toLowerCase() === "a"
+    ) {
+        keyLeft = false;
+    }
+
+    if (
+        event.key === "ArrowRight" ||
+        event.key.toLowerCase() === "d"
+    ) {
+        keyRight = false;
+    }
+});
+
+window.addEventListener("blur", () => {
+    keyLeft = false;
+    keyRight = false;
+    holdLeft = false;
+    holdRight = false;
+});
+
 
 // ==========================================
 // BUTTON CONTROLS
 // ==========================================
 
-leftBtn.addEventListener("click", () => {
-    changeRotation(-5);
+leftBtn.addEventListener("pointerdown", () => {
+    holdLeft = true;
+    changeRotation(-4);
 });
+leftBtn.addEventListener("pointerup", () => { holdLeft = false; });
+leftBtn.addEventListener("pointerleave", () => { holdLeft = false; });
+leftBtn.addEventListener("pointercancel", () => { holdLeft = false; });
 
-rightBtn.addEventListener("click", () => {
-    changeRotation(5);
+rightBtn.addEventListener("pointerdown", () => {
+    holdRight = true;
+    changeRotation(4);
 });
+rightBtn.addEventListener("pointerup", () => { holdRight = false; });
+rightBtn.addEventListener("pointerleave", () => { holdRight = false; });
+rightBtn.addEventListener("pointercancel", () => { holdRight = false; });
 
 activateBtn.addEventListener("click", () => {
     activateMechanism();
