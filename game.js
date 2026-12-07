@@ -1031,6 +1031,7 @@ document.addEventListener("keydown", event => {
     if (event.code === "Space") {
 
         event.preventDefault();
+        if (event.repeat) return;
 
         activateMechanism();
 
@@ -1069,9 +1070,16 @@ startBtn.addEventListener("click", () => {
 
 });
 
-restartBtn.addEventListener("click", () => {
-    restartGame();
-});
+function restartCurrentLevel() {
+    if (status === "ready" || status === "won") {
+        restartGame();
+        return;
+    }
+
+    startLevel();
+}
+
+restartBtn.addEventListener("click", restartCurrentLevel);
 
 
 // ==========================================
