@@ -16,6 +16,7 @@ const stabilityDisplay = document.getElementById("stabilityDisplay");
 const supplyDisplay = document.getElementById("supplyDisplay");
 const hazardDisplay = document.getElementById("hazardDisplay");
 const scoreDisplay = document.getElementById("scoreDisplay");
+const bestScoreDisplay = document.getElementById("bestScoreDisplay");
 
 const gameTitle = document.getElementById("gameTitle");
 const message = document.getElementById("message");
@@ -75,6 +76,7 @@ let status = "ready";
 
 let currentLevel = 0;
 let score = 0;
+let bestScore = loadBestScore();
 
 let stability = 100;
 let supply = 100;
@@ -183,6 +185,30 @@ function random(min, max) {
 
 function distance(x1, y1, x2, y2) {
     return Math.hypot(x2 - x1, y2 - y1);
+}
+
+function loadBestScore() {
+    try {
+        const stored = Number(window.localStorage.getItem("cryo_gyroscope_best"));
+        return Number.isFinite(stored) && stored > 0 ? stored : 0;
+    } catch (_err) {
+        return 0;
+    }
+}
+
+function saveBestScore(value) {
+    try {
+        window.localStorage.setItem("cryo_gyroscope_best", String(value));
+    } catch (_err) {
+        // Ignore storage errors in restricted environments
+    }
+}
+
+function updateBestScore() {
+    if (score > bestScore) {
+        bestScore = score;
+        saveBestScore(bestScore);
+    }
 }
 
 
@@ -363,6 +389,7 @@ function activateMechanism() {
     // Visual activation particles.
     createParticles(500, 270, "#5beaff", 15);
 
+    updateBestScore();
     updateHUD();
 
     checkCollisions();
@@ -598,6 +625,9 @@ function updateHUD() {
         hazards.length;
 
     scoreDisplay.textContent = score;
+    if (bestScoreDisplay) {
+        bestScoreDisplay.textContent = bestScore;
+    }
 
     platformDisplay.textContent =
         "Platform Tilt: " + platformTilt.toFixed(1) + "°";
@@ -631,6 +661,7 @@ function completeLevel() {
     pauseBtn.textContent = "PAUSE";
 
     score += 500;
+    updateBestScore();
 
     updateHUD();
 
