@@ -245,13 +245,15 @@ button:disabled {
 }
 
 #restartBtn,
-#pauseBtn {
+#pauseBtn,
+#muteBtn {
     background: linear-gradient(145deg, #536e85, #304b63);
     color: white;
 }
 
 #restartBtn:hover,
-#pauseBtn:hover {
+#pauseBtn:hover,
+#muteBtn:hover {
     background: #6c8da8;
 }
 

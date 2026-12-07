@@ -29,6 +29,7 @@ const activateBtn = document.getElementById("activateBtn");
 const startBtn = document.getElementById("startBtn");
 const pauseBtn = document.getElementById("pauseBtn");
 const restartBtn = document.getElementById("restartBtn");
+const muteBtn = document.getElementById("muteBtn");
 
 
 // ==========================================
@@ -104,6 +105,68 @@ let shakeTime = 0;
 let shakeIntensity = 0;
 
 let messageTimer = 0;
+let isMuted = false;
+let audioCtx = null;
+
+// ==========================================
+// AUDIO SYNTHESIZER
+// ==========================================
+
+function ensureAudioContext() {
+    if (isMuted || typeof window === "undefined") return null;
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return null;
+    if (!audioCtx) audioCtx = new AudioCtor();
+    if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+}
+
+function playTone(freq, duration, type = "sine", gainPeak = 0.07, delay = 0) {
+    try {
+        const ctxAudio = ensureAudioContext();
+        if (!ctxAudio) return;
+
+        const now = ctxAudio.currentTime + delay;
+        const osc = ctxAudio.createOscillator();
+        const gain = ctxAudio.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctxAudio.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+    } catch (_err) {
+        // Ignore audio errors in restricted environments
+    }
+}
+
+function playSound(effect) {
+    if (isMuted) return;
+    if (effect === "grade") {
+        playTone(523.25, 0.11, "sine", 0.07, 0);
+        playTone(783.99, 0.14, "sine", 0.06, 0.06);
+    } else if (effect === "jolt") {
+        playTone(190, 0.15, "triangle", 0.06, 0);
+    } else if (effect === "hit") {
+        playTone(150, 0.22, "sawtooth", 0.08, 0);
+    } else if (effect === "win") {
+        playTone(523.25, 0.12, "triangle", 0.08, 0);
+        playTone(659.25, 0.12, "triangle", 0.08, 0.1);
+        playTone(987.77, 0.24, "triangle", 0.09, 0.2);
+    } else if (effect === "lose") {
+        playTone(220, 0.18, "sawtooth", 0.08, 0);
+        playTone(130.81, 0.3, "sawtooth", 0.08, 0.15);
+    }
+}
 
 
 // ==========================================
@@ -278,12 +341,14 @@ function activateMechanism() {
         gainedScore += 50;
         score += 50;
         createPopup(500, 195, `+${gainedScore} BALANCED`, "#72edff");
+        playSound("grade");
 
     } else {
 
         stability -= tiltPenalty * 0.7;
         createPopup(500, 340, "PLATFORM UNSTABLE!", "#ff8d7a");
         triggerShake(5, 10);
+        playSound("jolt");
 
     }
 
@@ -425,6 +490,7 @@ function checkCollisions() {
             );
             createPopup(hazard.x, hazard.y - 25, "-12% FROST HIT", "#ff7a7a");
             triggerShake(7, 14);
+            playSound("hit");
 
             message.textContent =
                 "Frost fracture collision! Stability reduced.";
@@ -560,6 +626,7 @@ function updateHUD() {
 function completeLevel() {
 
     status = "levelComplete";
+    playSound("win");
     pauseBtn.disabled = true;
     pauseBtn.textContent = "PAUSE";
 
@@ -611,6 +678,7 @@ function completeLevel() {
 function gameOver() {
 
     status = "lost";
+    playSound("lose");
 
     startBtn.textContent = "TRY AGAIN";
     startBtn.disabled = false;
@@ -1150,6 +1218,7 @@ function update(deltaFactor = 1) {
             );
             createPopup(500, 355, "EXTERNAL JOLT!", "#ffd166");
             triggerShake(4, 8);
+            playSound("jolt");
 
             lastJoltTime = animationTime;
 
@@ -1339,6 +1408,14 @@ function togglePause() {
         message.textContent = "Align the gyroscope and stabilize the platform.";
     }
 }
+
+function toggleMute() {
+    isMuted = !isMuted;
+    muteBtn.textContent = isMuted ? "SOUND: OFF" : "SOUND: ON";
+    muteBtn.setAttribute("aria-pressed", String(isMuted));
+}
+
+muteBtn.addEventListener("click", toggleMute);
 
 pauseBtn.addEventListener("click", togglePause);
 
